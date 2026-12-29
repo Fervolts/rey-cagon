@@ -75,7 +75,7 @@ class Sonido {
     } catch (_) {}
   }
 
-  static bool get _mudo => apagado || silencio.value;
+  static bool get mudo => apagado || silencio.value;
 
   static Future<AudioPool?> _pool(String nombre) {
     final ya = _pools[nombre];
@@ -116,18 +116,19 @@ class Sonido {
   }
 
   /// Carga de antemano los efectos de un juego para que el primero no llegue tarde.
-  static Future<void> precargar(Iterable<String> nombres) async {
+  static Future<void> precargar(Iterable<String> nombres, {bool corto = false}) async {
     if (apagado) return;
     await leerPreferencia();
-    await Future.wait(liviano ? nombres.map(_suelto) : nombres.map(_pool));
+    await Future.wait(liviano || corto ? nombres.map(_suelto) : nombres.map(_pool));
   }
 
-  /// Toca un efecto. [volumen] de 0 a 1.
-  static void tocar(String nombre, {double volumen = 1}) {
-    if (_mudo) return;
+  /// Toca un efecto. [volumen] de 0 a 1. [corto] usa SoundPool en cualquier teléfono: los efectos de la app son muchos
+  /// y un MediaPlayer por cada uno no cabe.
+  static void tocar(String nombre, {double volumen = 1, bool corto = false}) {
+    if (mudo) return;
     unawaited(() async {
       try {
-        if (liviano) {
+        if (liviano || corto) {
           final p = await _suelto(nombre);
           if (p == null) return;
           // SoundPool no avisa cuando termina: se para y se vuelve a tocar desde el principio.
@@ -162,13 +163,13 @@ class Sonido {
 
   /// Arranca el loop de un juego (si ya suena ese, no hace nada).
   static Future<void> musica(String nombre, {double volumen = 0.45}) async {
-    if (_mudo || liviano) return;
+    if (mudo || liviano) return;
     if (_musicaActual == nombre && _musica?.state == PlayerState.playing) return;
     try {
       _ciclo ??= AppLifecycleListener(
         onHide: () => _musica?.pause(),
         onShow: () {
-          if (_musicaActual != null && !_mudo) _musica?.resume();
+          if (_musicaActual != null && !mudo) _musica?.resume();
         },
       );
       await _mezclar();

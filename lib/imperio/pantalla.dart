@@ -47,6 +47,7 @@ import 'sala.dart';
 import 'tienda_ciruelas.dart';
 import 'tienda_estilo.dart';
 import 'version_minima.dart';
+import '../sonidos_app.dart';
 
 String _mj(double v) => formatoMj(v, ingles: enIngles);
 
@@ -141,6 +142,7 @@ class _PantallaImperioState extends State<PantallaImperio> with TickerProviderSt
   (String, String, String?)? _juntos; // el aviso "+N logros" (junta los logros cuando son más de 3)
   int _nJuntos = 0;
   Timer? _timerAviso;
+  Object? _doradoSonado; // el mojón dorado que ya sonó al salir (por identidad)
   final Set<Atasco> _atascosAvisados = Set.identity(); // los Atascos que ya se avisaron (por identidad)
   (String, String, String?)? _avisoAtascos; // el aviso "¡N atascos!" lleva un botón que abre los objetos
   int _nAviso = 0; // clave del Dismissible: cada aviso nuevo es otro widget
@@ -157,6 +159,7 @@ class _PantallaImperioState extends State<PantallaImperio> with TickerProviderSt
   @override
   void initState() {
     super.initState();
+    precargarImperio();
     _c.addListener(_alCambiar);
     _c.ciruelaCae.addListener(_alCaerCiruela);
     _c.visible = widget.activo;
@@ -218,10 +221,14 @@ class _PantallaImperioState extends State<PantallaImperio> with TickerProviderSt
           _avisar('🪠', tr('¡Se tapó $nombre! No produce hasta que lo destapes', '$nombre is clogged! It won\'t produce until you unclog it'));
         }
         if (movimiento(context) != Movimiento.nada) HapticFeedback.mediumImpact();
+        sonar('atasco', variantes: 3);
       }
       _atascosAvisados
         ..clear()
         ..addAll(atascos);
+      final dorado = _c.imperio.partida.dorado;
+      if (dorado != null && !identical(dorado, _doradoSonado)) sonar('dorado_sale');
+      _doradoSonado = dorado;
       final regalo = _c.imperio.tomarRegaloPlomero();
       if (regalo > 0) {
         final mj = formatoMj(regalo, ingles: enIngles);
@@ -547,6 +554,7 @@ class _PantallaImperioState extends State<PantallaImperio> with TickerProviderSt
   void _tocarDorado() {
     final r = _c.tocarDorado();
     if (r == null) return;
+    sonar('dorado_toca');
     final doble = r.doble ? tr(' (doble)', ' (double)') : '';
     final texto = switch (r.efecto) {
       EfectoDorado.fiebre => tr('Fiebre dorada x${multiplicadorFiebre.toInt()} por ${r.duracion.inSeconds} s', 'Golden fever x${multiplicadorFiebre.toInt()} for ${r.duracion.inSeconds} s'),
@@ -562,6 +570,7 @@ class _PantallaImperioState extends State<PantallaImperio> with TickerProviderSt
     final r = _c.tocarAtasco();
     if (r == null) return;
     HapticFeedback.selectionClick();
+    sonar(r.destapado ? 'destapar_2' : 'destapar_1');
     if (!r.destapado) return;
     HapticFeedback.heavyImpact();
     _avisar('🪠', r.perfecto ? tr('¡Destape perfecto! +${_mj(r.premio)}', 'Perfect unclog! +${_mj(r.premio)}') : tr('¡Destapado!', 'Unclogged!'));
@@ -1341,7 +1350,7 @@ class _PantallaImperioState extends State<PantallaImperio> with TickerProviderSt
     final siguiente = misterio ? null : im.siguienteMejora(e.id);
     final fila = GestureDetector(
       key: Key('fila_${e.id}'),
-      onTap: alcanza ? () => _c.comprarEdificio(e.id, n) : null,
+      onTap: () => alcanza && _c.comprarEdificio(e.id, n) ? sonar('compra', variantes: 3) : sonar('no_alcanza', variantes: 2),
       child: _fila(
         context,
         emoji: misterio ? '❓' : e.emoji,
@@ -1471,7 +1480,7 @@ class _PantallaImperioState extends State<PantallaImperio> with TickerProviderSt
                 ? () async {
                     // La cadena borra la corrida al jalar: antes de comprarla se explica.
                     if (m.id == 'cadena_trono' && (!await confirmarComprarCadena(context, _c) || !mounted)) return;
-                    _c.comprarMejora(m.id);
+                    if (_c.comprarMejora(m.id)) sonar('mejora', variantes: 2);
                   }
                 : null,
             child: Text(tr('COMPRAR', 'BUY')),
@@ -1771,8 +1780,12 @@ class _HojaObjetos extends StatelessWidget {
 
   void _conMj(BuildContext context, Objeto o) {
     final veces = _veces(o);
-    if (_porQueNo(control.imperio, o, control.ahora, veces: veces) case (final emoji, final texto)) return avisar(emoji, texto);
+    if (_porQueNo(control.imperio, o, control.ahora, veces: veces) case (final emoji, final texto)) {
+      sonar('no_alcanza', variantes: 2);
+      return avisar(emoji, texto);
+    }
     if (control.comprarObjeto(o.id, veces: max(veces, 1), indefinido: veces == 0)) {
+      sonar('compra', variantes: 3);
       HapticFeedback.mediumImpact();
       avisar(o.emoji, _hechoTexto(o, indefinido: veces == 0));
       unawaited(avisarSoloAbierta(context, control, o));
@@ -1806,6 +1819,7 @@ class _HojaObjetos extends StatelessWidget {
     if (o.id == 'pintura') return unawaited(_elegirPintura(context));
     if (!control.usarObjeto(o.id)) return;
     HapticFeedback.mediumImpact();
+    if (o.id == 'destapacanos') sonar('destapar_2');
     avisar(o.emoji, switch (o.id) {
       'destapacanos' => tr('¡Destapado!', 'Unclogged!'),
       'papel' => tr('Listo: el próximo mojón dorado da el doble', 'Done: your next golden poop gives double'),
@@ -1816,11 +1830,15 @@ class _HojaObjetos extends StatelessWidget {
   }
 
   Future<void> _conCiruelas(BuildContext context, Objeto o) async {
-    if (_porQueNo(control.imperio, o, control.ahora, conCiruelas: true, veces: _veces(o)) case (final emoji, final texto)) return avisar(emoji, texto);
+    if (_porQueNo(control.imperio, o, control.ahora, conCiruelas: true, veces: _veces(o)) case (final emoji, final texto)) {
+      sonar('no_alcanza', variantes: 2);
+      return avisar(emoji, texto);
+    }
     if (!_pagandoCiruelas.add(o.id)) return;
     try {
       final ok = await control.gastarCiruelas('obj_${o.id}');
       if (ok) HapticFeedback.mediumImpact();
+      ok ? sonar('compra', variantes: 3) : sonar('no_alcanza', variantes: 2);
       avisar(ok ? o.emoji : '🫐', ok ? _hechoTexto(o) : tr('No te alcanzan las Ciruelas.', 'Not enough Plums.'));
       if (ok && context.mounted) unawaited(avisarSoloAbierta(context, control, o));
     } catch (e) {

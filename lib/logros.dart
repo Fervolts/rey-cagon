@@ -13,6 +13,7 @@ import 'main.dart' show db, esDeRed;
 import 'presumir.dart' show AvisoExpediente, bordeExpediente, colorExpediente;
 import 'racha.dart';
 import 'tema.dart';
+import 'sonidos_app.dart';
 
 /// Un logro secreto. Solo se ve cuando ya es tuyo. [ladoSecreto]: solo lo ven quienes también
 /// tienen el lado secreto (o el dueño).
@@ -273,6 +274,7 @@ void avisarLogrosSecretos(BuildContext context, Iterable<String> claves) {
   final catalogo = {for (final l in logrosSecretos) l.clave: l};
   final m = ScaffoldMessenger.maybeOf(context);
   if (m == null) return;
+  if (claves.any(catalogo.containsKey)) sonar('secreto');
   for (final c in claves) {
     final l = catalogo[c];
     if (l == null) continue;

@@ -13,6 +13,7 @@ import 'main.dart';
 import 'muro_dibujo.dart';
 import 'tema.dart';
 import 'vitrina.dart' show cagadasPropias;
+import 'sonidos_app.dart';
 
 void _aviso(BuildContext context, String texto) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
@@ -285,7 +286,7 @@ class _EditorDibujoState extends State<EditorDibujo> {
       builder: (c) => AlertDialog(
         content: Text(tr('¿Borrar todo el dibujo?', 'Clear the whole drawing?')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('CANCELAR', 'CANCEL'))),
+          TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(c, false); }, child: Text(tr('CANCELAR', 'CANCEL'))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('BORRAR', 'CLEAR'))),
         ],
       ),

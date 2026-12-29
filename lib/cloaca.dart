@@ -21,6 +21,7 @@ import 'tarjeta_pegada.dart' show pegarEnMuro;
 import 'teclado_emojis.dart' show panelEmojisAbierto;
 import 'tema.dart';
 import 'vivo.dart' show Cargando;
+import 'sonidos_app.dart';
 
 int _ent(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 double _real(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
@@ -489,7 +490,7 @@ class _RankingCloacasVistaState extends State<RankingCloacasVista> {
           title: TextoConEmojis(titulo),
           content: Text(texto),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('CANCELAR', 'CANCEL'))),
+            TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(context, false); }, child: Text(tr('CANCELAR', 'CANCEL'))),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(si)),
           ],
         ),
@@ -969,7 +970,7 @@ class _DialogoCrearState extends State<_DialogoCrear> {
           ]),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('CANCELAR', 'CANCEL'))),
+          TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(context); }, child: Text(tr('CANCELAR', 'CANCEL'))),
           FilledButton(
             onPressed: _valido ? () => Navigator.pop(context, (_nombre.text.trim(), _emoji)) : null,
             child: Text(tr('CREAR', 'CREATE')),
@@ -1017,7 +1018,7 @@ class _DialogoUnirseState extends State<_DialogoUnirse> {
         ],
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('CANCELAR', 'CANCEL'))),
+        TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(context); }, child: Text(tr('CANCELAR', 'CANCEL'))),
         FilledButton(onPressed: codigo == null ? null : () => Navigator.pop(context, codigo), child: Text(tr('ENTRAR', 'JOIN'))),
       ],
     );

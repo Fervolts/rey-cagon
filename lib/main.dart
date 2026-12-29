@@ -56,6 +56,8 @@ import 'tipos.dart';
 import 'trono_vivo.dart';
 import 'vivo.dart';
 import 'widget.dart';
+import 'imperio/minijuegos/sonido.dart';
+import 'sonidos_app.dart';
 
 export 'config.dart' show supabaseKey, supabaseUrl;
 
@@ -78,6 +80,7 @@ Future<void> main() async {
   await iniciarTema();
   await iniciarEstilos();
   await iniciarMovimiento();
+  await Sonido.leerPreferencia();
   await cargarGenero();
   await elegirNombreSala();
   // Al cambiar de idioma en Perfil: otro nombre de sala y los avisos en el idioma nuevo.
@@ -779,7 +782,7 @@ class _PantallaRankingState extends State<PantallaRanking> {
       refrescarRanking(db).catchError((_) {});
     } catch (e) {
       // Si fue la red, se queda lo que ya había y se recarga al volver a la app.
-      if (pedido == _pedido && (spinner || !esDeRed(e))) _mensaje(textoError(e));
+      if (pedido == _pedido && (spinner || !esDeRed(e))) _mensaje(textoError(e), error: true);
     } finally {
       if (mounted && pedido == _pedido) setState(() => _cargando = false);
     }
@@ -851,7 +854,7 @@ class _PantallaRankingState extends State<PantallaRanking> {
       if (e.hint == 'poceta_tapada') return _pocetaTapada(trServidor(e.message));
       _mensaje(e.hint == 'limite_hora' ? trServidor(e.message) : 'Error: ${trServidor(e.message)}');
     } catch (e) {
-      _mensaje(textoError(e));
+      _mensaje(textoError(e), error: true);
     }
   }
 
@@ -888,6 +891,7 @@ class _PantallaRankingState extends State<PantallaRanking> {
   Future<void> _pocetaTapada(String mensaje) async {
     if (!mounted) return;
     HapticFeedback.heavyImpact();
+    sonar('tapada', variantes: 2);
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -930,18 +934,20 @@ class _PantallaRankingState extends State<PantallaRanking> {
           .maybeSingle();
       if (ultima == null) return _mensaje(tr('No hay nada que deshacer', 'Nothing to undo'));
       await db.from('cagadas').delete().eq('id', ultima['id']);
+      sonar('deshecho');
       _mensaje(await _textoDeshecho());
       cargarFresca();
       await _cargar(spinner: false);
     } catch (e) {
-      _mensaje(textoError(e));
+      _mensaje(textoError(e), error: true);
     } finally {
       if (mounted) setState(() => _deshaciendo = false);
     }
   }
 
-  void _mensaje(String texto) {
+  void _mensaje(String texto, {bool error = false}) {
     if (!mounted) return;
+    if (error) sonar('error');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(texto)));
@@ -994,7 +1000,7 @@ class _PantallaRankingState extends State<PantallaRanking> {
     } on PostgrestException catch (e) {
       _mensaje(trServidor(e.message));
     } catch (e) {
-      _mensaje(textoError(e));
+      _mensaje(textoError(e), error: true);
     } finally {
       if (mounted) setState(() => _cobrando = false);
       _cargarTrono();
@@ -1536,11 +1542,13 @@ class _BotonCagueState extends State<_BotonCague> with SingleTickerProviderState
     if (caja != null && caja.hasSize) lanzarEfectoCague(context, boton: caja.localToGlobal(Offset.zero) & caja.size);
     final Future<void> animacion;
     if (nivel == Movimiento.nada) {
+      sonar('cague', variantes: 3);
       animacion = Future.value();
     } else if (nivel == Movimiento.completo && caja != null && caja.hasSize && !_volando) {
       animacion = _alInodoro(caja.localToGlobal(Offset.zero) & caja.size);
     } else {
       _vuelve = false;
+      sonar('cague', variantes: 3);
       animacion = _rebotar();
     }
     widget.onTap(animacion);

@@ -1,0 +1,27 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// `sonar` nunca lanza: un nombre mal escrito quedaría mudo sin que nadie lo note.
+void main() {
+  test('cada sonido que pide la app existe en assets', () {
+    final pedido = RegExp(r'\bsonar\(((?:[^()]|\([^()]*\))*)\)');
+    final faltan = <String>{};
+    var vistos = 0;
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart') && !f.path.endsWith('sonidos_app.dart') && !f.path.contains('minijuegos'))) {
+      for (final m in pedido.allMatches(f.readAsStringSync())) {
+        final llamada = m[1]!.replaceAll(r'explosion_$n', 'explosion_1');
+        final n = int.parse(RegExp(r'variantes: (\d+)').firstMatch(llamada)?[1] ?? '1');
+        for (final nombre in RegExp("'([a-z_0-9]+)'").allMatches(llamada).map((x) => x[1]!)) {
+          vistos++;
+          for (var i = 1; i <= n; i++) {
+            final a = 'assets/sonidos/app_$nombre${n > 1 ? '_$i' : ''}.wav';
+            if (!File(a).existsSync()) faltan.add(a);
+          }
+        }
+      }
+    }
+    expect(vistos, greaterThan(20));
+    expect(faltan, isEmpty);
+  });
+}

@@ -9,6 +9,7 @@ import 'compartir.dart';
 import 'emoji.dart';
 import 'idioma.dart';
 import 'nuclear.dart';
+import 'sonidos_app.dart';
 import 'presumir.dart' show HistoriaRacha;
 import 'tema.dart';
 
@@ -45,7 +46,7 @@ Future<void> mostrarRacha(BuildContext context, int n, {Map<String, dynamic>? pe
   if (nombreRacha(n) == null) return;
   HapticFeedback.heavyImpact();
   final modo = movimiento(context);
-  // El audio del anunciador va aquí cuando exista.
+  sonar(n >= rachaHexa ? 'hexa' : (n == 2 ? 'doble' : 'triple'));
   await showGeneralDialog(
     context: context,
     barrierDismissible: false,

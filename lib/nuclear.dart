@@ -10,6 +10,7 @@ import 'emoji.dart';
 import 'idioma.dart';
 import 'main.dart' show db;
 import 'perfil.dart' show PantallaPerfil;
+import 'sonidos_app.dart';
 
 /// HEXA POOP (6 cagadas en un día): la explosión nuclear y la alerta que le llega a todos.
 /// El servidor anota cada HEXA en `hazanas` (trigger cagadas_hazana). Al abrir o volver a la
@@ -105,14 +106,20 @@ class Retumbos {
 
   final List<double> marcas;
   var _siguiente = 0;
+  static const _sonidos = {0: 1, 2: 2, 4: 3};
 
   void seguir(double t) {
     var golpe = false;
+    final antes = _siguiente;
     while (_siguiente < marcas.length && t >= marcas[_siguiente]) {
       _siguiente++;
       golpe = true;
     }
     if (golpe) HapticFeedback.heavyImpact();
+    // Impacto, onda y retumbe. Al saltarse la animación pasan todas las marcas juntas: ahí no suena.
+    if (_siguiente == antes + 1) {
+      if (_sonidos[antes] case final n?) sonar('explosion_$n', volumen: .7);
+    }
   }
 }
 

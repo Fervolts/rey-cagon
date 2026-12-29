@@ -14,6 +14,7 @@ import 'formato.dart';
 import 'moneda_app.dart';
 import 'motor.dart';
 import 'nube.dart';
+import '../sonidos_app.dart';
 
 // Jalar la cadena: el prestigio del Imperio. Se pierde la corrida y se ganan Rollos de Oro (+% hasta la mudanza).
 
@@ -110,6 +111,7 @@ Future<void> jalarLaCadena(BuildContext context, ControlImperio c,
     return;
   }
   if (!context.mounted) return;
+  sonar('cadena');
   await animarJalada(context);
   if (!context.mounted) return;
   final n = c.imperio.partida.jaladas;

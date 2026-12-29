@@ -34,6 +34,8 @@ import 'tipos.dart';
 import 'vivo.dart';
 import 'vitrina.dart';
 import 'widget.dart';
+import 'imperio/minijuegos/sonido.dart';
+import 'sonidos_app.dart';
 
 const avataresGratis = ['💩', '👑', '🧻', '🚽', '🐻', '🦍', '🐷', '🐸', '🦄', '🤡', '🙂', '👻', '🔥', '🌶️', '🍑', '🦖'];
 
@@ -149,7 +151,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
       await conReintento(() => db.from('profiles').update({'mensajes_de': valor}).eq('id', widget.usuarioId));
       if (mounted) setState(() => _mensajesDe = valor);
     } catch (e) {
-      _mensaje(textoError(e));
+      _mensaje(textoError(e), error: true);
     }
   }
 
@@ -198,7 +200,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
         _generoCambiado = DateTime.tryParse(g?['genero_cambiado'] ?? '')?.toLocal();
       });
     } catch (e) {
-      if (_p == null || !esDeRed(e)) _mensaje(textoError(e));
+      if (_p == null || !esDeRed(e)) _mensaje(textoError(e), error: true);
       return;
     }
     // La vitrina: si falla, el perfil se queda con lo que ya tenía.
@@ -224,7 +226,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
         });
       }
     } catch (e) {
-      if (_cagadas == null || !esDeRed(e)) _mensaje(textoError(e));
+      if (_cagadas == null || !esDeRed(e)) _mensaje(textoError(e), error: true);
     }
   }
 
@@ -295,7 +297,8 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
     visible.addListener(ver);
   }
 
-  void _mensaje(String texto) {
+  void _mensaje(String texto, {bool error = false}) {
+    if (mounted && error) sonar('error');
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
   }
 
@@ -313,7 +316,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
       }
       await _cargar();
     } catch (e) {
-      _mensaje(textoError(e));
+      _mensaje(textoError(e), error: true);
     } finally {
       if (mounted) setState(() => _ocupado = false);
     }
@@ -343,7 +346,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
       await db.from('reportes').insert({'reportado': widget.usuarioId, 'motivo': motivo});
       _mensaje(tr('Gracias. Lo vamos a revisar.', "Thanks. We'll look into it."));
     } catch (e) {
-      _mensaje(textoError(e));
+      _mensaje(textoError(e), error: true);
     }
   }
 
@@ -365,7 +368,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
       _cargar();
     } catch (e) {
       if (mounted) poner(sigo);
-      _mensaje(textoError(e));
+      _mensaje(textoError(e), error: true);
     } finally {
       if (mounted) setState(() => _ocupado = false);
     }
@@ -486,7 +489,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
           title: Text(tr('¿Cambiar a ${generos[valor]!.$2}?', 'Change to ${generos[valor]!.$2}?')),
           content: Text(tr('No lo vas a poder cambiar otra vez hasta el $hasta.', "You won't be able to change it again until $hasta.")),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('CANCELAR', 'CANCEL'))),
+            TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(context, false); }, child: Text(tr('CANCELAR', 'CANCEL'))),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('CAMBIAR', 'CHANGE'))),
           ],
         ),
@@ -500,7 +503,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
     } on PostgrestException catch (e) {
       _mensaje(trServidor(e.message));
     } catch (e) {
-      _mensaje(textoError(e));
+      _mensaje(textoError(e), error: true);
     }
   }
 
@@ -532,7 +535,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
         title: Text(tr('¿Borrar tu cuenta?', 'Delete your account?')),
         content: Text(tr('Se borran tu perfil, todas tus cagadas y tus seguidores. No se puede deshacer.', 'Your profile, all your poops and your followers get deleted. This cannot be undone.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('CANCELAR', 'CANCEL'))),
+          TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(context, false); }, child: Text(tr('CANCELAR', 'CANCEL'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB3261E), foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(context, true),
@@ -605,6 +608,16 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                   subtitle: Text(_nombreMovimientoElegido()),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: luego(_elegirMovimiento),
+                ),
+                ValueListenableBuilder<bool>(
+                  valueListenable: Sonido.silencio,
+                  builder: (context, mudo, _) => SwitchListTile(
+                    key: const Key('ajuste_sonido'),
+                    secondary: Icon(mudo ? Icons.volume_off_outlined : Icons.volume_up_outlined),
+                    title: Text(tr('Sonido', 'Sound')),
+                    value: !mudo,
+                    onChanged: (_) => Sonido.alternarSilencio(),
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.tune),
@@ -1111,6 +1124,7 @@ class _EditarPerfilState extends State<_EditarPerfil> {
 
   Future<void> _guardar() async {
     if (_ocupado) return;
+    sonar('guardar');
     setState(() => _ocupado = true);
     try {
       await db.from('profiles').update({
@@ -1118,8 +1132,10 @@ class _EditarPerfilState extends State<_EditarPerfil> {
         'bio': _bio.text.trim().isEmpty ? null : _bio.text.trim(),
         ..._puesto,
       }).eq('id', db.auth.currentUser!.id);
+      sonar('guardado');
       if (mounted) Navigator.pop(context, true);
     } on PostgrestException catch (e) {
+      sonar('error');
       final texto = e.code == '23505'
           ? tr('Ese username ya existe', 'That username already exists')
           : e.code == '23514'
@@ -1128,6 +1144,7 @@ class _EditarPerfilState extends State<_EditarPerfil> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
     } catch (e) {
       // Red caída u otro error: sin esto el error se escapaba sin aviso.
+      sonar('error');
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(textoError(e))));
     } finally {
       if (mounted) setState(() => _ocupado = false);

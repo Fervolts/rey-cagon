@@ -27,6 +27,7 @@ import 'panel.dart';
 import 'perfil.dart' show PantallaPerfil;
 import 'teclado_emojis.dart';
 import 'tema.dart';
+import 'sonidos_app.dart';
 
 // Mismos números que public.hitos() en supabase/migrations/…_chat.sql.
 const hitos = [10, 30, 50, 100, 200, 300, 500, 1000];
@@ -1461,7 +1462,7 @@ class _SalaState extends State<Sala> with AutomaticKeepAliveClientMixin, ConTecl
           decoration: InputDecoration(hintText: tr('¿Qué pasó y qué estabas haciendo?', 'What happened and what were you doing?')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('CANCELAR', 'CANCEL'))),
+          TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(context, false); }, child: Text(tr('CANCELAR', 'CANCEL'))),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('ENVIAR', 'SEND'))),
         ],
       ),
@@ -2367,7 +2368,7 @@ class _TextoConLinks extends StatelessWidget {
         title: Text(tr('¿Abrir link?', 'Open link?')),
         content: Text(tr('Vas a salir de Rey Cagón hacia:\n\n${uri.host}\n\nNo pongas contraseñas ni datos de pago en páginas que te manden por chat.', "You're leaving King of the Throne for:\n\n${uri.host}\n\nDon't enter passwords or payment info on pages sent to you in chat.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('CANCELAR', 'CANCEL'))),
+          TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(context, false); }, child: Text(tr('CANCELAR', 'CANCEL'))),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('ABRIR', 'OPEN'))),
         ],
       ),

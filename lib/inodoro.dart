@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'emoji.dart';
+import 'sonidos_app.dart';
 
 /// El mojón del botón brinca en arco y cae en un inodoro que sale debajo, salpica y el inodoro
 /// se va. [alSalpicar] se llama cuando cae, para que el botón vuelva a mostrar su mojón.
@@ -79,6 +80,7 @@ class _InodoroState extends State<_Inodoro> with SingleTickerProviderStateMixin 
     if (!_salpico && _c.value >= _salpica) {
       _salpico = true;
       HapticFeedback.heavyImpact();
+      sonar('cague', variantes: 3);
       widget.alSalpicar?.call();
     }
   }

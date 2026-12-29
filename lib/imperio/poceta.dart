@@ -29,6 +29,7 @@ import 'alquilados.dart';
 import 'bano.dart';
 import 'formato.dart';
 import 'moneda_app.dart';
+import '../sonidos_app.dart';
 
 /// Lo que devuelve un toque: el texto que sube ("+12", "¡ÉPICO! +3,4 K") y si fue épico.
 /// Lo que dio un toque. [contado] false: pasó del tope de pujos por segundo y no dio nada.
@@ -354,6 +355,7 @@ class _PocetaState extends State<Poceta> with SingleTickerProviderStateMixin {
       _ajustarTicker();
       return;
     }
+    sonar('pujo', variantes: 7);
     if (r.epico) HapticFeedback.heavyImpact();
     if (_mov == Movimiento.nada) {
       setState(() => _ultimoTexto = r.texto);
@@ -365,6 +367,7 @@ class _PocetaState extends State<Poceta> with SingleTickerProviderStateMixin {
     _agregar(_Particula(_id++, _Tipo.flotante, t + (_mov == Movimiento.completo ? .18 : 0), r.epico ? 1.2 : .8, x: dx, texto: r.texto, epico: r.epico), 14);
     if (_mov == Movimiento.completo) {
       // Mojoncito que cae a la taza y, al llegar, la plata que sale.
+      sonar('mojon', variantes: 4, tras: const Duration(milliseconds: 220));
       _agregar(_Particula(_id++, _Tipo.caida, t, .3, x: _boca.dx + _azar.nextDouble() * 16 - 8), 6);
       _agregar(_Particula(_id++, _Tipo.moneda, t + .22, .75, x: dx * .6, vx: _azar.nextDouble() * 40 - 20, emoji: _azar.nextBool() ? '💸' : '💰'), 8);
       if (r.epico) {
