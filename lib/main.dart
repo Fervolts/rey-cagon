@@ -57,7 +57,9 @@ import 'trono_vivo.dart';
 import 'vivo.dart';
 import 'widget.dart';
 import 'imperio/minijuegos/sonido.dart';
+import 'musica_app.dart';
 import 'sonidos_app.dart';
+import 'toques.dart';
 
 export 'config.dart' show supabaseKey, supabaseUrl;
 
@@ -81,6 +83,8 @@ Future<void> main() async {
   await iniciarEstilos();
   await iniciarMovimiento();
   await Sonido.leerPreferencia();
+  MusicaApp.iniciar();
+  Toques().iniciar();
   await cargarGenero();
   await elegirNombreSala();
   // Al cambiar de idioma en Perfil: otro nombre de sala y los avisos en el idioma nuevo.
@@ -453,6 +457,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
       });
     });
     irA.addListener(_irA);
+    // Después del cuadro: al cambiar de idioma, el dispose de la pantalla vieja (que calla la música) corre luego de esto.
+    WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _ponerMusica() : null);
     // La alerta nuclear va primero: arranca aquí, antes que el trono (actualización, permisos),
     // y el anuncio nuevo y los avisos del trono esperan a que se cierre (esperarExplosion).
     // Se registra antes que el AppLifecycleListener del trono, así que al volver también va primero.
@@ -489,6 +495,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
           _ when cloaca != null => 4,
           _ => _tabBano,
         });
+    _ponerMusica();
     if (cloaca != null) abrirCloaca(context, vista: cloaca);
     if (destino.a == 'avisos') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const PantallaAvisos()));
@@ -498,8 +505,17 @@ class _PantallaInicioState extends State<PantallaInicio> {
     }
   }
 
+  /// El baño va en silencio para leer; el Imperio tiene la suya.
+  void _ponerMusica() => MusicaApp.poner(switch (_tab) { 2 => 'imperio', _tabBano => null, _ => 'base' });
+
+  void _irATab(int i) {
+    setState(() => _tab = i);
+    _ponerMusica();
+  }
+
   @override
   void dispose() {
+    MusicaApp.poner(null);
     _soltarAvisos();
     _cicloHexa.dispose();
     irA.removeListener(_irA);
@@ -529,7 +545,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
         // TickerMode: las animaciones de las pestañas que no se ven se paran (IndexedStack no lo hace solo).
         children: [
           for (final (i, hijo) in [
-            PantallaRanking(trono: true, onVerRanking: () => setState(() => _tab = 1)),
+            PantallaRanking(trono: true, onVerRanking: () => _irATab(1)),
             const PantallaRanking(),
             PantallaImperio(activo: _tab == 2),
             const PantallaMuro(),
@@ -556,7 +572,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
               ),
               child: NavigationBar(
                 selectedIndex: _tab,
-                onDestinationSelected: (i) => setState(() => _tab = i),
+                onDestinationSelected: _irATab,
                 destinations: [
                   NavigationDestination(icon: IconoRebota(activo: _tab == 0, child: const Emoji('💩', tamano: 24)), label: tr('TRONO', 'THRONE')),
                   NavigationDestination(icon: IconoRebota(activo: _tab == 1, child: Icon(_tab == 1 ? Icons.emoji_events : Icons.emoji_events_outlined)), label: tr('RANKING', 'LEADERBOARD')),

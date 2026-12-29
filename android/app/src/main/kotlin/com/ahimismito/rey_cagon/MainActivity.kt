@@ -5,6 +5,7 @@ import android.app.ApplicationExitInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import androidx.core.view.WindowCompat
@@ -49,6 +50,8 @@ class MainActivity : FlutterActivity() {
                     "info" -> result.success(infoEquipo())
                     // Por qué se cerraron los procesos anteriores (Android 11+), los más nuevos primero.
                     "salidas" -> result.success(salidas())
+                    // Si otra app (o esta) está sonando ahora.
+                    "suena" -> result.success((getSystemService(Context.AUDIO_SERVICE) as AudioManager).isMusicActive)
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {

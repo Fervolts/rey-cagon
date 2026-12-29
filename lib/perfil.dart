@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'accesorios.dart';
 import 'ajustes_avisos.dart';
+import 'ajustes_sonido.dart';
 import 'animaciones.dart';
 import 'avisos.dart';
 import 'cagadon.dart';
@@ -34,7 +35,6 @@ import 'tipos.dart';
 import 'vivo.dart';
 import 'vitrina.dart';
 import 'widget.dart';
-import 'imperio/minijuegos/sonido.dart';
 import 'sonidos_app.dart';
 
 const avataresGratis = ['💩', '👑', '🧻', '🚽', '🐻', '🦍', '🐷', '🐸', '🦄', '🤡', '🙂', '👻', '🔥', '🌶️', '🍑', '🦖'];
@@ -609,15 +609,13 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: luego(_elegirMovimiento),
                 ),
-                ValueListenableBuilder<bool>(
-                  valueListenable: Sonido.silencio,
-                  builder: (context, mudo, _) => SwitchListTile(
-                    key: const Key('ajuste_sonido'),
-                    secondary: Icon(mudo ? Icons.volume_off_outlined : Icons.volume_up_outlined),
-                    title: Text(tr('Sonido', 'Sound')),
-                    value: !mudo,
-                    onChanged: (_) => Sonido.alternarSilencio(),
-                  ),
+                ListTile(
+                  key: const Key('ajustes_sonido'),
+                  leading: const Icon(Icons.volume_up_outlined),
+                  title: Text(tr('Sonido y música', 'Sound and music')),
+                  subtitle: Text(resumenSonido()),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: luego(() => elegirSonido(context)),
                 ),
                 ListTile(
                   leading: const Icon(Icons.tune),
@@ -1234,8 +1232,14 @@ class _EditarPerfilState extends State<_EditarPerfil> {
                 // Listener y no GestureDetector: no compite con el scroll de la hoja, que se
                 // congela mientras se mueve algo.
                 child: Listener(
-                  onPointerDown: (_) => setState(() => _dedoEnAvatar = true),
-                  onPointerUp: (_) => setState(() => _dedoEnAvatar = false),
+                  onPointerDown: (_) {
+                    if (_moviendo != null) sonar('guardar');
+                    setState(() => _dedoEnAvatar = true);
+                  },
+                  onPointerUp: (_) {
+                    if (_moviendo != null) sonar('cancelar');
+                    setState(() => _dedoEnAvatar = false);
+                  },
                   onPointerCancel: (_) => setState(() => _dedoEnAvatar = false),
                   onPointerMove: _moviendo == null ? null : _arrastrar,
                   child: Container(
@@ -1282,6 +1286,8 @@ class _EditarPerfilState extends State<_EditarPerfil> {
                     child: Slider(
                       min: .4,
                       max: 2.5,
+                      onChangeStart: (_) => sonar('guardar'),
+                      onChangeEnd: (_) => sonar('cancelar'),
                       value: escala(_puesto, _moviendo!).clamp(.4, 2.5),
                       onChanged: (v) => setState(() => _puesto['${_moviendo}_escala'] = v),
                     ),

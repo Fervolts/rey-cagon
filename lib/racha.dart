@@ -9,6 +9,7 @@ import 'compartir.dart';
 import 'emoji.dart';
 import 'idioma.dart';
 import 'nuclear.dart';
+import 'musica_app.dart';
 import 'sonidos_app.dart';
 import 'presumir.dart' show HistoriaRacha;
 import 'tema.dart';
@@ -47,13 +48,14 @@ Future<void> mostrarRacha(BuildContext context, int n, {Map<String, dynamic>? pe
   HapticFeedback.heavyImpact();
   final modo = movimiento(context);
   sonar(n >= rachaHexa ? 'hexa' : (n == 2 ? 'doble' : 'triple'));
+  MusicaApp.tapar();
   await showGeneralDialog(
     context: context,
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => Material(type: MaterialType.transparency, child: _Anuncio(n, perfil: perfil, lugar: lugar, modo: modo)),
-  );
+  ).whenComplete(MusicaApp.destapar);
 }
 
 class _Anuncio extends StatefulWidget {

@@ -16,6 +16,7 @@ import 'catalogo.dart';
 import 'control.dart';
 import 'poceta.dart';
 import 'tarjeta_bano.dart' show presumirBano;
+import '../sonidos_app.dart';
 
 /// Edificio que da cada ambiente (para el emoji y el nombre del botón). La casa no tiene.
 const _edificioDe = {
@@ -167,6 +168,8 @@ class _PersonalizarState extends State<Personalizar> {
                           value: dedos.toDouble(),
                           max: topeDedos.toDouble(),
                           divisions: max(topeDedos, 1),
+                          onChangeStart: (_) => sonar('guardar'),
+                          onChangeEnd: (_) => sonar('cancelar'),
                           label: '$dedos',
                           onChanged: (x) => _cambiar((v) => x.round() >= topeDedos ? v.remove('dedos') : v['dedos'] = x.round()),
                         ),

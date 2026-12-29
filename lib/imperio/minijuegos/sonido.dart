@@ -29,6 +29,18 @@ class Sonido {
   /// Lo que eligió la persona con el botón de la bocina.
   static final silencio = ValueNotifier<bool>(false);
   static const _clave = 'minijuegos_silencio';
+
+  /// Volúmenes de 0 a 1 de los ajustes. El general multiplica a los otros dos.
+  static final general = ValueNotifier<double>(1);
+  static final efectos = ValueNotifier<double>(1);
+  static final nivelMusica = ValueNotifier<double>(.6);
+  static final niveles = Listenable.merge([silencio, general, efectos, nivelMusica]);
+
+  /// Cuánto queda la música después de los ajustes (con el nivel de fábrica, igual que antes de que existieran).
+  static double get gananciaMusica => general.value * nivelMusica.value / .6;
+
+  /// Cuántos efectos se han pedido. Sirve para saber si un toque ya puso su propio sonido.
+  static int tocados = 0;
   static bool _leido = false;
 
   /// Teléfono con poca memoria (lo prende el diagnóstico al arrancar).
@@ -44,7 +56,7 @@ class Sonido {
   static Future<void>? _contexto;
 
   // Sin pedir el foco de audio: si no, cada efecto pausa la música del juego (y la de otras apps).
-  static Future<void> _mezclar() => _contexto ??= () async {
+  static Future<void> mezclar() => _contexto ??= () async {
         try {
           await AudioPlayer.global.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build());
         } catch (_) {}
@@ -56,6 +68,18 @@ class Sonido {
     try {
       final prefs = await SharedPreferences.getInstance();
       silencio.value = prefs.getBool(_clave) ?? false;
+      general.value = prefs.getDouble('volumen_general') ?? general.value;
+      efectos.value = prefs.getDouble('volumen_efectos') ?? efectos.value;
+      nivelMusica.value = prefs.getDouble('volumen_musica') ?? nivelMusica.value;
+    } catch (_) {}
+  }
+
+  static Future<void> guardarNiveles() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble('volumen_general', general.value);
+      await prefs.setDouble('volumen_efectos', efectos.value);
+      await prefs.setDouble('volumen_musica', nivelMusica.value);
     } catch (_) {}
   }
 
@@ -82,7 +106,7 @@ class Sonido {
     if (ya != null) return Future.value(ya);
     return _cargando[nombre] ??= () async {
       try {
-        await _mezclar();
+        await mezclar();
         final p = await AudioPool.createFromAsset(path: 'sonidos/$nombre.wav', maxPlayers: 4);
         _pools[nombre] = p;
         return p;
@@ -100,7 +124,7 @@ class Sonido {
     if (ya != null) return Future.value(ya);
     return _cargandoSuelto[nombre] ??= () async {
       try {
-        await _mezclar();
+        await mezclar();
         final p = AudioPlayer();
         await p.setPlayerMode(PlayerMode.lowLatency);
         await p.setReleaseMode(ReleaseMode.stop);
@@ -126,6 +150,9 @@ class Sonido {
   /// y un MediaPlayer por cada uno no cabe.
   static void tocar(String nombre, {double volumen = 1, bool corto = false}) {
     if (mudo) return;
+    tocados++;
+    final v = (volumen * general.value * efectos.value).clamp(0.0, 1.0);
+    if (v == 0) return;
     unawaited(() async {
       try {
         if (liviano || corto) {
@@ -133,12 +160,12 @@ class Sonido {
           if (p == null) return;
           // SoundPool no avisa cuando termina: se para y se vuelve a tocar desde el principio.
           await p.stop();
-          await p.setVolume(volumen.clamp(0.0, 1.0));
+          await p.setVolume(v);
           await p.resume();
           return;
         }
         final p = await _pool(nombre);
-        await p?.start(volume: volumen.clamp(0.0, 1.0));
+        await p?.start(volume: v);
       } catch (_) {}
     }());
   }
@@ -172,12 +199,12 @@ class Sonido {
           if (_musicaActual != null && !mudo) _musica?.resume();
         },
       );
-      await _mezclar();
+      await mezclar();
       final m = _musica ??= AudioPlayer();
       _musicaActual = nombre;
       await m.stop();
       await m.setReleaseMode(ReleaseMode.loop);
-      await m.setVolume(volumen);
+      await m.setVolume((volumen * gananciaMusica).clamp(0.0, 1.0));
       await m.play(AssetSource('sonidos/$nombre.m4a'));
     } catch (_) {}
   }

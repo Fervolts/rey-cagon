@@ -22,6 +22,7 @@ import 'memoria_vista.dart';
 import 'ranking_vista.dart';
 import 'sonido.dart';
 import 'tuberia_vista.dart';
+import '../../musica_app.dart';
 
 /// Lo que llama cada juego al acabar: puntos y milisegundos reales jugados.
 typedef AlTerminarJuego = void Function(int puntos, int ms);
@@ -117,6 +118,7 @@ class _PantallaMinijuegoState extends State<PantallaMinijuego> {
   @override
   void initState() {
     super.initState();
+    MusicaApp.tapar();
     unawaited(Sonido.leerPreferencia());
     switch (widget.juego) {
       case 'tuberia':
@@ -133,6 +135,7 @@ class _PantallaMinijuegoState extends State<PantallaMinijuego> {
     _tapar(false);
     Diagnostico.instancia.partidaTermina();
     unawaited(Sonido.soltarTodo());
+    MusicaApp.destapar();
     super.dispose();
   }
 

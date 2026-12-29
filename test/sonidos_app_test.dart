@@ -21,6 +21,9 @@ void main() {
         }
       }
     }
+    for (final m in ['base', 'imperio', 'fiebre']) {
+      expect(File('assets/sonidos/app_musica_$m.m4a').existsSync(), isTrue, reason: m);
+    }
     expect(vistos, greaterThan(20));
     expect(faltan, isEmpty);
   });

@@ -10,6 +10,7 @@ import 'emoji.dart';
 import 'idioma.dart';
 import 'main.dart' show db;
 import 'perfil.dart' show PantallaPerfil;
+import 'musica_app.dart';
 import 'sonidos_app.dart';
 
 /// HEXA POOP (6 cagadas en un día): la explosión nuclear y la alerta que le llega a todos.
@@ -81,13 +82,14 @@ Future<void> _revisar(BuildContext context) async {
 /// La alerta a pantalla completa. Devuelve el id del perfil que quieren ver, o null si cerraron.
 Future<String?> mostrarAlertaNuclear(BuildContext context, List<Hazana> hazanas) {
   final modo = movimiento(context);
+  MusicaApp.tapar();
   return showGeneralDialog<String>(
     context: context,
     barrierDismissible: false,
     barrierColor: Colors.black,
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => Material(type: MaterialType.transparency, child: AlertaNuclear(hazanas: hazanas, modo: modo)),
-  );
+  ).whenComplete(MusicaApp.destapar);
 }
 
 /// Avance de 0 a 1 de [t] dentro del tramo [a, b].

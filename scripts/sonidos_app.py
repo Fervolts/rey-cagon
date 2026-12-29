@@ -4,7 +4,8 @@
   python3 scripts/sonidos_app.py CARPETA [CARPETA...]
 
 Busca cada original por nombre (la primera carpeta que lo tenga gana), le quita el silencio de las puntas, lo pasa a
-mono 16 bits y lo lleva al volumen de su grupo sin pasar de -1.5 dB de pico. Avisa de los que faltan.
+mono 16 bits y lo lleva al volumen de su grupo sin pasar de -1.5 dB de pico. Las músicas salen como loops .m4a.
+Avisa de los que faltan.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -26,9 +27,11 @@ MAPA = {
     **{f'atasco_{i}': (f'Atasco_{i}', -25) for i in (1, 2, 3)},
     'destapar_1': ('Destapar_1', -25), 'destapar_2': ('Destapar_2', -22),
     'cadena': ('Jalar_la_Cadena', -19),
-    'guardar': ('Boton_Guardar', -30), 'cancelar': ('Boton_Cancelar', -30),
+    'guardar': ('Boton_Guardar', -25), 'cancelar': ('Boton_Cancelar', -25),
     'guardado': ('Guardado', -24), 'error': ('Error_conexion', -24),
 }
+# música en la app: (original, BPM medido, compases enteros del loop)
+MUSICAS = {'base': ('RC', 109.98, 80), 'imperio': ('RC M2', 116.66, 66), 'fiebre': ('RC M3', 118.67, 77)}
 RECORTE = 'silenceremove=start_periods=1:start_threshold=-55dB'
 LIMPIO = f'aformat=channel_layouts=mono,{RECORTE},areverse,{RECORTE},afade=t=in:d=0.02,areverse'
 
@@ -37,11 +40,16 @@ def ff(*a):
     return subprocess.run(['ffmpeg', '-hide_banner', '-nostdin', '-y', *map(str, a)], capture_output=True, text=True, check=True).stderr
 
 
-faltan = []
-for nombre, (original, lufs) in MAPA.items():
+def buscar(original):
     f = next((x for c in sys.argv[1:] for x in sorted(Path(c).iterdir()) if x.stem == original and x.suffix in ('.wav', '.ogg')), None)
     if f is None:
         faltan.append(original)
+    return f
+
+
+faltan = []
+for nombre, (original, lufs) in MAPA.items():
+    if (f := buscar(original)) is None:
         continue
     # Los cortos no llenan la ventana de 400 ms de LUFS: se miden con silencio pegado al final, igual para todos.
     r = ff('-i', f, '-af', f'{LIMPIO},apad=pad_dur=1,ebur128=peak=true', '-f', 'null', '-').split('Summary:')[1]
@@ -50,4 +58,15 @@ for nombre, (original, lufs) in MAPA.items():
     ff('-i', f, '-af', f'{LIMPIO},volume={db:.2f}dB', '-ar', 44100, '-c:a', 'pcm_s16le', '-map_metadata', -1, '-fflags', '+bitexact', '-flags:a', '+bitexact',
        SALIDA / f'app_{nombre}.wav')
     print(f'{nombre:14} {i:6.1f} LUFS  {db:+5.1f} dB -> {i + db:6.1f}')
+for nombre, (original, bpm, compases) in MUSICAS.items():
+    if (f := buscar(original)) is None:
+        continue
+    # Compases exactos; lo que queda resonando después se mezcla con el principio para que la vuelta no se note.
+    largo = compases * 240 / bpm
+    corte = (f'aresample=44100,aformat=channel_layouts=mono,asplit[a][b];[a]atrim=0:{largo:.4f},asetpts=N/SR/TB[c];'
+             f'[b]atrim={largo:.4f}:{largo + 2.5:.4f},asetpts=N/SR/TB[d];[c][d]amix=2:normalize=0:duration=first')
+    i = float(re.search(r'I:\s+(-?[\d.]+)', ff('-i', f, '-filter_complex', f'{corte},ebur128', '-f', 'null', '-').split('Summary:')[1])[1])
+    ff('-i', f, '-filter_complex', f'{corte},volume={-20 - i:.2f}dB,alimiter=limit=0.84:level=false', '-c:a', 'aac', '-b:a', '80k',
+       '-map_metadata', -1, '-fflags', '+bitexact', '-flags:a', '+bitexact', '-movflags', '+faststart', SALIDA / f'app_musica_{nombre}.m4a')
+    print(f'musica {nombre:9} {largo:.2f} s  {i:6.1f} LUFS -> -20')
 print('FALTAN:', ', '.join(faltan) or 'ninguno')
