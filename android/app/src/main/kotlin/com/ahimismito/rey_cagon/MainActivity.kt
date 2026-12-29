@@ -52,6 +52,13 @@ class MainActivity : FlutterActivity() {
                     "salidas" -> result.success(salidas())
                     // Si otra app (o esta) está sonando ahora.
                     "suena" -> result.success((getSystemService(Context.AUDIO_SERVICE) as AudioManager).isMusicActive)
+                    // Lleva la música de fondo a una canción (null: silencio), con fuerza de 0 a 1, en tantos ms.
+                    "musica" -> {
+                        val m = musica ?: Musica(applicationContext).also { musica = it }
+                        m.volumen(call.argument<Double>("volumen")!!.toFloat())
+                        m.ir(call.argument("cancion"), call.argument<Double>("fuerza")!!.toFloat(), call.argument("ms")!!)
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {
@@ -137,6 +144,9 @@ class MainActivity : FlutterActivity() {
     }
 
     companion object {
+        // Una por proceso: si Android rehace la pantalla, sigue la misma.
+        private var musica: Musica? = null
+
         const val CANAL_ICONO = "rey_cagon/icono"
         const val CANAL_EQUIPO = "rey_cagon/equipo"
         const val MB = 1024L * 1024L

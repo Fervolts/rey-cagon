@@ -7,7 +7,7 @@ Busca cada original por nombre (la primera carpeta que lo tenga gana), le quita 
 mono 16 bits y lo lleva al volumen de su grupo sin pasar de -1.5 dB de pico. Las músicas salen como loops .m4a.
 Avisa de los que faltan.
 """
-import re, subprocess, sys
+import array, re, subprocess, sys, tempfile
 from pathlib import Path
 
 SALIDA = Path(__file__).resolve().parent.parent / 'assets/sonidos'
@@ -32,6 +32,7 @@ MAPA = {
 }
 # música en la app: (original, BPM medido, compases enteros del loop)
 MUSICAS = {'base': ('RC', 109.98, 80), 'imperio': ('RC M2', 116.66, 66), 'secreto': ('RC M3', 118.67, 77)}
+TEMPO, COMPAS, COLA = 114, round(44100 * 240 / 114), 8192  # muestras por compás: lo mismo en MezcladorMusica.kt
 RECORTE = 'silenceremove=start_periods=1:start_threshold=-55dB'
 LIMPIO = f'aformat=channel_layouts=mono,{RECORTE},areverse,{RECORTE},afade=t=in:d=0.02,areverse'
 
@@ -70,7 +71,19 @@ for nombre, (original, bpm, compases) in MUSICAS.items():
     corte = (f'aresample=44100,aformat=channel_layouts=mono,asplit[a][b];[a]atrim=0:{largo:.4f},asetpts=N/SR/TB[c];'
              f'[b]atrim={largo:.4f}:{largo + 2.5:.4f},asetpts=N/SR/TB[d];[c][d]amix=2:normalize=0:duration=first')
     i = float(re.search(r'I:\s+(-?[\d.]+)', ff('-i', f, '-filter_complex', f'{corte},ebur128', '-f', 'null', '-').split('Summary:')[1])[1])
-    ff('-i', f, '-filter_complex', f'{corte},volume={-20 - i:.2f}dB,alimiter=limit=0.84:level=false', '-c:a', 'aac', '-b:a', '80k',
-       '-map_metadata', -1, '-fflags', '+bitexact', '-flags:a', '+bitexact', '-movflags', '+faststart', SALIDA / f'app_musica_{nombre}.m4a')
-    print(f'musica {nombre:9} {largo:.2f} s  {i:6.1f} LUFS -> -20')
+    with tempfile.TemporaryDirectory() as tmp:
+        # Todas al mismo tempo, sin cambiar el tono, para que el mezclador las cruce a tiempo. Se estira el loop repetido
+        # tres veces y se toma la vuelta del medio, así las dos puntas vienen de música que sigue.
+        ff('-i', f, '-filter_complex', f'{corte},volume={-20 - i:.2f}dB,alimiter=limit=0.84:level=false,asplit=3[x][y][z];[x][y][z]concat=n=3:v=0:a=1,atempo={TEMPO / bpm:.8f}',
+           '-ar', 44100, '-f', 's16le', f'{tmp}/x.raw')
+        x = array.array('h', Path(f'{tmp}/x.raw').read_bytes())
+        n = compases * COMPAS
+        v = x[n:2 * n]
+        for k in range(FUNDE := 1764):
+            v[k] = round((x[2 * n + k] * (FUNDE - k) + v[k] * k) / FUNDE)
+        # Cola de más: el decodificador puede comerse el principio, y así el loop se corta igual desde cualquier punto de ella.
+        Path(f'{tmp}/y.raw').write_bytes((v + v[:COLA]).tobytes())
+        ff('-f', 's16le', '-ar', 44100, '-ac', 1, '-i', f'{tmp}/y.raw', '-c:a', 'aac', '-b:a', '80k',
+           '-map_metadata', -1, '-fflags', '+bitexact', '-flags:a', '+bitexact', '-movflags', '+faststart', SALIDA / f'app_musica_{nombre}.m4a')
+    print(f'musica {nombre:9} {n / 44100:.2f} s  {i:6.1f} LUFS -> -20')
 print('FALTAN:', ', '.join(faltan) or 'ninguno')
