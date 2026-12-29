@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rey_cagon/imperio/minijuegos/sonido.dart';
 
 /// `sonar` nunca lanza: un nombre mal escrito quedaría mudo sin que nadie lo note.
 void main() {
@@ -15,7 +16,7 @@ void main() {
         for (final nombre in RegExp("'([a-z_0-9]+)'").allMatches(llamada).map((x) => x[1]!)) {
           vistos++;
           for (var i = 1; i <= n; i++) {
-            final a = 'assets/sonidos/app_$nombre${n > 1 ? '_$i' : ''}.wav';
+            final a = 'assets/${archivoEfecto('app_$nombre${n > 1 ? '_$i' : ''}')}';
             if (!File(a).existsSync()) faltan.add(a);
           }
         }

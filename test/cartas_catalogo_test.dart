@@ -54,7 +54,7 @@ void main() {
     final archivos = RegExp(r"^  '[^']+': '(\w+)',", multiLine: true).allMatches(fuente).map((m) => m[1]!).toList();
     expect(archivos.length, greaterThan(128));
     for (final a in archivos) {
-      expect(File('assets/emoji/$a.png').existsSync(), isTrue, reason: 'falta assets/emoji/$a.png');
+      expect(File('assets/emoji/$a.webp').existsSync(), isTrue, reason: 'falta assets/emoji/$a.webp');
     }
   });
 }

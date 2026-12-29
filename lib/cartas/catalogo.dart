@@ -7,7 +7,7 @@ typedef Carta = ({int n, String emoji, String nombreEs, String nombreEn, String 
 
 /// Las 128 cartas, en orden de `n`. La rareza va por rango: 1..64 común, 65..100 rara,
 /// 101..120 épica, 121..128 legendaria. Tiene que coincidir con `public.cartas_rareza`.
-/// Cada emoji es único y tiene su PNG en assets/emoji/ (lo vigila test/cartas_catalogo_test.dart).
+/// Cada emoji es único y tiene su imagen en assets/emoji/ (lo vigila test/cartas_catalogo_test.dart).
 const cartas = <Carta>[
   // Comunes.
   (n: 1, emoji: '🧻', nombreEs: 'El Rollo', nombreEn: 'The Roll', rareza: Rareza.comun,

@@ -27,7 +27,7 @@ final _cargas = <String, Future<ui.Image>>{};
 
 Future<ui.Image> _imagen(String nombre) => _cargas[nombre] ??= () async {
       try {
-        final datos = await rootBundle.load('assets/emoji/$nombre.png');
+        final datos = await rootBundle.load('assets/emoji/$nombre.webp');
         return await decodeImageFromList(datos.buffer.asUint8List());
       } catch (_) {
         _cargas.remove(nombre);

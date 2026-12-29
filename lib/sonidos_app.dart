@@ -1,4 +1,4 @@
-// Efectos grabados de la app (fuera de los minijuegos): assets/sonidos/app_*.wav, hechos con scripts/sonidos_app.py.
+// Efectos grabados de la app (fuera de los minijuegos): assets/sonidos/app_* (.wav, los largos .m4a), hechos con scripts/sonidos_app.py y scripts/achicar.py.
 // Respetan la misma bocina de los minijuegos (`Sonido.silencio`).
 
 import 'dart:async';

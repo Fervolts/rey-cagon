@@ -74,8 +74,8 @@ const _etiquetasEn = {
 
 /// Imagen de la escala: mojón carbonizado en 1, con alas en 7 y 💩 normal en el medio.
 Widget iconoPlacer(int valor, {double tamano = 32}) {
-  if (valor <= 1) return Image.asset('assets/img/mojon_carbonizado.png', width: tamano, height: tamano);
-  if (valor >= 7) return Image.asset('assets/img/mojon_angel.png', width: tamano, height: tamano);
+  if (valor <= 1) return Image.asset('assets/img/mojon_carbonizado.webp', width: tamano, height: tamano);
+  if (valor >= 7) return Image.asset('assets/img/mojon_angel.webp', width: tamano, height: tamano);
   return Emoji('💩', tamano: tamano * .8);
 }
 
@@ -246,10 +246,10 @@ class _MojonDelMomentoState extends State<MojonDelMomento> with SingleTickerProv
         // Cara según cómo le fue: enojado con rayos si fue destructiva, la del meme si no.
         // 1: carbonizado, cuerpo negro con la cara como brasas y echando humo.
         final cara = widget.placer == 1
-            ? 'assets/img/mojon_carbonizado_cara.png'
+            ? 'assets/img/mojon_carbonizado_cara.webp'
             : destructiva
-                ? 'assets/img/mojon_enojado.png'
-                : 'assets/img/mojon_meme.png';
+                ? 'assets/img/mojon_enojado.webp'
+                : 'assets/img/mojon_meme.webp';
         Widget mojon = Image.asset(cara, width: t, height: t);
         if (e.contains('sangrante')) {
           mojon = ColorFiltered(colorFilter: const ColorFilter.mode(Color(0xFFFF6B6B), BlendMode.modulate), child: mojon);
@@ -308,13 +308,13 @@ class _MojonDelMomentoState extends State<MojonDelMomento> with SingleTickerProv
                   top: t * .12 + flota,
                   child: Transform.translate(
                     offset: Offset(temblor, 0),
-                    child: Image.asset('assets/img/cuernos.png', width: t * .85),
+                    child: Image.asset('assets/img/cuernos.webp', width: t * .85),
                   ),
                 ),
               if (destructiva)
                 Positioned(
                   top: -t * .12 + 3 * math.sin(v * 2 * math.pi * 4),
-                  child: Image.asset('assets/img/rayos.png', width: t * .9),
+                  child: Image.asset('assets/img/rayos.webp', width: t * .9),
                 ),
               if (e.contains('virtuosa'))
                 Positioned(

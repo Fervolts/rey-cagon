@@ -231,7 +231,7 @@ final _sinVariacion = {for (final e in _archivos.entries) e.key.replaceAll('\u{F
 // El teclado a veces manda el selector de variación (FE0F) y a veces no: vale igual.
 String? _archivoDe(String emoji) => _archivos[emoji] ?? _sinVariacion[emoji.replaceAll('\u{FE0F}', '')];
 
-/// Si [emoji] tiene PNG propio en `assets/emoji/`.
+/// Si [emoji] tiene imagen propia en `assets/emoji/`.
 bool tieneEmoji(String emoji) => _archivoDe(emoji) != null;
 
 /// Emoji como imagen de [tamano] px. Si no está en el set, usa el emoji del sistema.
@@ -256,7 +256,7 @@ class Emoji extends StatelessWidget {
     final px = tamano * math.max(MediaQuery.maybeDevicePixelRatioOf(context) ?? 3, 3);
     final ancho = px <= 64 ? 64 : px <= 128 ? 128 : null;
     return Image.asset(
-      'assets/emoji/$archivo.png',
+      'assets/emoji/$archivo.webp',
       width: tamano,
       height: tamano,
       cacheWidth: ancho,

@@ -58,7 +58,7 @@ final Map<String, Future<ui.Image>> _cargas = {};
 /// Carga una vez cada imagen; si falla, la próxima llamada lo reintenta.
 Future<ui.Image> imagenFusion(String clave) => _cargas[clave] ??= () async {
       try {
-        final datos = await rootBundle.load('assets/emoji/${archivosFusion[clave]}.png');
+        final datos = await rootBundle.load('assets/emoji/${archivosFusion[clave]}.webp');
         return await decodeImageFromList(datos.buffer.asUint8List());
       } catch (_) {
         _cargas.remove(clave);

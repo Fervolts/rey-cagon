@@ -28,7 +28,7 @@ class IconoMoneda extends StatelessWidget {
   static const altoBillete = .62;
 
   @override
-  Widget build(BuildContext context) => Image.asset('assets/img/billete.png',
+  Widget build(BuildContext context) => Image.asset('assets/img/billete.webp',
       width: tamano, height: tamano * altoBillete, filterQuality: FilterQuality.medium, semanticLabel: monedaActual().nombre);
 }
 

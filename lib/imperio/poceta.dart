@@ -813,7 +813,7 @@ class _PocetaState extends State<Poceta> with SingleTickerProviderStateMixin {
     }
 
     // La poceta, sin tinte (salvo la de oro). Las mejoras del bidet y el forro van encima, dentro del mismo temblor.
-    Widget taza = Image.asset('assets/emoji/toilet.png', width: _lado, height: _lado, filterQuality: FilterQuality.medium, gaplessPlayback: true);
+    Widget taza = Image.asset('assets/emoji/toilet.webp', width: _lado, height: _lado, filterQuality: FilterQuality.medium, gaplessPlayback: true);
     if (b.pocetaOro) taza = ColorFiltered(colorFilter: ColorFilter.matrix(_tinte(ColorDedo.oro)!), child: taza);
     hijos.add(_en(
       cx,
@@ -1139,7 +1139,7 @@ class _PocetaState extends State<Poceta> with SingleTickerProviderStateMixin {
       FormaDedo.normal => ('backhand_index_pointing_up', a - pi / 2, false),
     };
     final esPie = archivo == 'foot';
-    Widget img = Image.asset('assets/emoji/$archivo.png', width: 26 * s, height: 26 * s, filterQuality: FilterQuality.medium);
+    Widget img = Image.asset('assets/emoji/$archivo.webp', width: 26 * s, height: 26 * s, filterQuality: FilterQuality.medium);
     if (espejo) img = Transform.flip(flipX: true, child: img);
     final adorno = b.adornoDedo;
     // Sin girar, el dedo apunta hacia arriba: la punta arriba y la base abajo.

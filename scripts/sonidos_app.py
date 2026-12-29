@@ -5,7 +5,7 @@
 
 Busca cada original por nombre (la primera carpeta que lo tenga gana), le quita el silencio de las puntas, lo pasa a
 mono 16 bits y lo lleva al volumen de su grupo sin pasar de -1.5 dB de pico. Las músicas salen como loops .m4a.
-Avisa de los que faltan.
+Avisa de los que faltan. Después, correr scripts/achicar.py: pasa los largos a .m4a.
 """
 import array, re, subprocess, sys, tempfile
 from pathlib import Path

@@ -7,7 +7,7 @@ Repo público: nada de refs de proyecto, keys, correos ni usernames reales en c�
 
 - Nombres del código en español (`PantallaRanking`, `_cargar`). Tablas y columnas de la base en inglés o como ya están: no renombrar, rompe apps viejas instaladas.
 - Textos de UI siempre con `tr('es', 'en')` (`lib/idioma.dart`). Rey/reina con `segun()` (`lib/genero.dart`).
-- Emojis en pantalla con el widget `Emoji` (`lib/emoji.dart`, PNG Fluent en `assets/emoji/`), no con `Text`.
+- Emojis en pantalla con el widget `Emoji` (`lib/emoji.dart`, WebP Fluent en `assets/emoji/`), no con `Text`.
 - Estilo: cuadrado, `radio = 2`, bordes de 1px, sin sombras, un acento `#FFD60A` (`lib/tema.dart`, `paleta(context)`). Nada redondeado genérico. CAGUÉ es la barra amarilla de arriba del TRONO (ya no es redondo). Las tarjetas grandes del TRONO y del lado secreto pueden llevar borde de 2px.
 - Animaciones: respetar `movimiento(context)` (`lib/animaciones.dart`: completo / simple / nada). Con `nada` no se anima; con `simple` solo lo barato.
 - Líneas largas (hasta ~150). No correr `dart format` sobre archivos existentes: reescribe todo.

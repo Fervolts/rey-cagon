@@ -149,7 +149,7 @@ class _InodoroState extends State<_Inodoro> with SingleTickerProviderStateMixin 
                       child: Transform.scale(
                         scale: 1 - .6 * v,
                         child: widget.secreto
-                            ? Image.asset('assets/img/mojon_angel.png', width: mojon, height: mojon)
+                            ? Image.asset('assets/img/mojon_angel.webp', width: mojon, height: mojon)
                             : Emoji('💩', tamano: mojon),
                       ),
                     ),

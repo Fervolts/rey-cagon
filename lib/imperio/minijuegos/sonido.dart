@@ -11,11 +11,20 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Efectos que existen en `assets/sonidos/NOMBRE.wav`.
+/// Efectos de los minijuegos: existen en `assets/sonidos/NOMBRE.wav`.
 const efectosMinijuegos = <String>[
   'plop', 'chapuzon', 'descarga', 'pujo', 'pujo_largo', 'destapador', 'glug', 'burbuja', 'rollo', 'dorado',
   'combo', 'fusion1', 'fusion2', 'fusion3', 'fusion4', 'cucaracha', 'fallo', 'perdiste', 'gana', 'boton', 'alerta', 'viento',
 ];
+
+/// Efectos largos de la app que van en .m4a para que pese menos (scripts/achicar.py). Los demás son .wav.
+const efectosM4a = <String>{
+  'app_cadena', 'app_compra_1', 'app_compra_2', 'app_compra_3', 'app_deshecho', 'app_doble', 'app_error', 'app_explosion_1', 'app_explosion_2',
+  'app_explosion_3', 'app_guardado', 'app_hexa', 'app_secreto', 'app_tapada_1', 'app_tapada_2', 'app_triple',
+};
+
+/// El archivo de un efecto, dentro de `assets/`.
+String archivoEfecto(String nombre) => 'sonidos/$nombre.${efectosM4a.contains(nombre) ? 'm4a' : 'wav'}';
 
 /// Músicas en `assets/sonidos/NOMBRE.m4a` (loops sin corte; la de Fusión dura 96 s).
 const musicasMinijuegos = <String>['musica_tuberia', 'musica_destapa', 'musica_fusion'];
@@ -107,7 +116,7 @@ class Sonido {
     return _cargando[nombre] ??= () async {
       try {
         await mezclar();
-        final p = await AudioPool.createFromAsset(path: 'sonidos/$nombre.wav', maxPlayers: 4);
+        final p = await AudioPool.createFromAsset(path: archivoEfecto(nombre), maxPlayers: 4);
         _pools[nombre] = p;
         return p;
       } catch (_) {
@@ -128,7 +137,7 @@ class Sonido {
         final p = AudioPlayer();
         await p.setPlayerMode(PlayerMode.lowLatency);
         await p.setReleaseMode(ReleaseMode.stop);
-        await p.setSource(AssetSource('sonidos/$nombre.wav'));
+        await p.setSource(AssetSource(archivoEfecto(nombre)));
         _sueltos[nombre] = p;
         return p;
       } catch (_) {

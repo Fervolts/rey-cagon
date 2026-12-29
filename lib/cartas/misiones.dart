@@ -55,7 +55,7 @@ String textoMision(String clave, int meta) {
   };
 }
 
-/// Emoji de una misión (todos tienen PNG en assets/emoji/).
+/// Emoji de una misión (todos tienen imagen en assets/emoji/).
 String emojiMision(String clave) => switch (clave) {
       'cagar_temprano' => '🌅',
       'cagar_almuerzo' => '☀️',

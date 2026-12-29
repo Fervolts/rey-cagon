@@ -21,6 +21,9 @@ class VersionNovedades {
 
 /// El historial público, de la más nueva a la más vieja. Al sacar una versión nueva se agrega arriba.
 const historialNovedades = <VersionNovedades>[
+  VersionNovedades('2.24.1', '2026-12-29', [
+    ('🪶', 'La app pesa menos: se descarga más rápido y ocupa menos espacio.', 'The app is lighter: it downloads faster and takes up less space.'),
+  ]),
   VersionNovedades('2.24.0', '2026-12-29', [
     ('👑', 'La app ahora se llama Poop King, igual que en Google Play.', 'The app is now called Poop King, just like on Google Play.'),
     ('🎵', 'Ahora hay música: cambia según dónde estés, y el Imperio tiene su propia canción.',

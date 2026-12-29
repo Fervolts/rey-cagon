@@ -3,7 +3,7 @@
 
 Uso (desde la raíz del repo):  python3 scripts/iconos_alternos.py [hoja.png]
 
-- Parte de `ic_launcher_foreground.png` de xxxhdpi (432 px, el 💩 normal) y de `assets/emoji/crown.png`.
+- Parte de `ic_launcher_foreground.png` de xxxhdpi (432 px, el 💩 normal) y de `assets/emoji/crown.webp`.
 - Escribe en android/app/src/main/res/mipmap-*/ los PNG `ic_launcher_<id>.png` (cuadrado, para
   Androids viejos), `ic_launcher_<id>_foreground.png`, `ic_launcher_<id>_background.png` y
   `ic_launcher_<id>_monochrome.png`, y los XML adaptativos en mipmap-anydpi-v26/.
@@ -109,7 +109,7 @@ def fondo_cloaca():
 
 def poner_corona(fg):
     """El 👑 Fluent sobre la punta del 💩, algo ladeada; baja el 💩 un poco para que quepa."""
-    corona = Image.open(os.path.join(RAIZ, 'assets/emoji/crown.png')).convert('RGBA')
+    corona = Image.open(os.path.join(RAIZ, 'assets/emoji/crown.webp')).convert('RGBA')
     base = Image.new('RGBA', fg.size, (0, 0, 0, 0))
     chico = fg.resize((round(BASE * 0.92),) * 2, Image.LANCZOS)
     base.alpha_composite(chico, (round(BASE * 0.04) + 0, round(BASE * 0.10)))
