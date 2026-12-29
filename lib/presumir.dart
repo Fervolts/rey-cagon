@@ -904,7 +904,7 @@ class HistoriaRacha extends StatelessWidget {
           margin: const EdgeInsets.only(top: 26),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           color: acento,
-          child: Text(tr('REY CAGÓN', 'KING OF THE THRONE'),
+          child: Text('POOP KING',
               style: TextStyle(color: acentoTexto, fontWeight: FontWeight.w900, letterSpacing: 4, fontSize: 14)),
         ),
         const Spacer(),
@@ -951,7 +951,7 @@ class HistoriaRacha extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('¿Tú cuántas llevas?', 'How many have you done?'),
                     style: const TextStyle(color: blanco, fontWeight: FontWeight.w900, fontSize: 16)),
-                Text(tr('Bájala en Google Play · Rey Cagón', 'Get it on Google Play · King of the Throne'),
+                Text(tr('Bájala en Google Play · Poop King', 'Get it on Google Play · Poop King'),
                     style: TextStyle(color: blanco.withValues(alpha: .7), fontSize: 12)),
               ]),
             ),

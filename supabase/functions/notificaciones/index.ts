@@ -260,9 +260,9 @@ async function avisarActualizarPlay(build: number) {
     .or("canal.is.null,canal.eq.play");
   if (!tokens?.length) return Response.json({ enviados: 0 });
   const a = aviso(
-    "Tu Rey Cagón está viejo 💩",
+    "Tu Poop King está viejo 💩",
     "Hay versión nueva en Play con alquileres y temporadas en el Imperio. Toca y actualiza para no quedarte atrás.",
-    "Your King of the Throne is outdated 💩",
+    "Your Poop King is outdated 💩",
     "A new version is on Play with rentals and seasons in the Empire. Tap and update so you don't fall behind.",
   );
   const { enviados } = await repartir("version", tokens, fijo(a, { tipo: "version", version: "play" }));

@@ -14,7 +14,7 @@ Map<int, (String, String)> get tipos => {
 String tipoEmoji(int? tipo) => tipos[tipo]?.$1 ?? '💩';
 
 String get disclaimer => tr(
-    'Rey Cagón es puro entretenimiento. Nada de lo que veas o registres aquí es '
+    'Poop King es puro entretenimiento. Nada de lo que veas o registres aquí es '
     'información de salud ni consejo médico. Si te preocupa tu salud, habla con un médico.',
-    'King of the Throne is purely for entertainment. Nothing you see or log here is '
+    'Poop King is purely for entertainment. Nothing you see or log here is '
     'health information or medical advice. If you are worried about your health, talk to a doctor.');

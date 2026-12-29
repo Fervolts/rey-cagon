@@ -2366,7 +2366,7 @@ class _TextoConLinks extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(tr('¿Abrir link?', 'Open link?')),
-        content: Text(tr('Vas a salir de Rey Cagón hacia:\n\n${uri.host}\n\nNo pongas contraseñas ni datos de pago en páginas que te manden por chat.', "You're leaving King of the Throne for:\n\n${uri.host}\n\nDon't enter passwords or payment info on pages sent to you in chat.")),
+        content: Text(tr('Vas a salir de Poop King hacia:\n\n${uri.host}\n\nNo pongas contraseñas ni datos de pago en páginas que te manden por chat.', "You're leaving Poop King for:\n\n${uri.host}\n\nDon't enter passwords or payment info on pages sent to you in chat.")),
         actions: [
           TextButton(onPressed: () { sonar('cancelar'); Navigator.pop(context, false); }, child: Text(tr('CANCELAR', 'CANCEL'))),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('ABRIR', 'OPEN'))),

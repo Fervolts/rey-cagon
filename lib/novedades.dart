@@ -21,6 +21,15 @@ class VersionNovedades {
 
 /// El historial público, de la más nueva a la más vieja. Al sacar una versión nueva se agrega arriba.
 const historialNovedades = <VersionNovedades>[
+  VersionNovedades('2.24.0', '2026-12-29', [
+    ('👑', 'La app ahora se llama Poop King, igual que en Google Play.', 'The app is now called Poop King, just like on Google Play.'),
+    ('🎵', 'Ahora hay música: cambia según dónde estés, y el Imperio tiene su propia canción.',
+        'There is music now: it changes depending on where you are, and the Empire has its own song.'),
+    ('🔊', 'CAGUÉ, las rachas, el Imperio y los botones ahora suenan. Sube, baja o apaga todo en YO, ajustes, Sonido y música.',
+        'I POOPED, streaks, the Empire and buttons now have sound. Turn it up, down or off in ME, settings, Sound and music.'),
+    ('🎯', 'Las misiones del Imperio ya cuentan tus pujos apenas sales de su pestaña.',
+        'Empire missions now count your pushes as soon as you leave its tab.'),
+  ]),
   VersionNovedades('2.23.0', '2026-11-14', [
     ('🚽', 'El TRONO es nuevo: CAGUÉ es una barra grande, y arriba ves tu racha de días, tu semana, lo de hoy y tus Cagadones.',
         'The THRONE is new: I POOPED is a big bar, and you see your day streak, your week, today and your Poop-Offs up top.'),

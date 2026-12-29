@@ -44,9 +44,9 @@ Future<void> ofrecerComunidad(BuildContext context) async {
     builder: (context) => AlertDialog(
       title: TextoConEmojis(tr('🚽 La comunidad del trono', '🚽 The throne community')),
       content: Text(tr(
-          'Únete a ${_nombre(link.id)} de Rey Cagón: memes, chisme del baño y adelantos de lo que viene.\n\n'
+          'Únete a ${_nombre(link.id)} de Poop King: memes, chisme del baño y adelantos de lo que viene.\n\n'
               'Es un canal: nadie ve tu número.',
-          'Join ${_nombre(link.id)} of King of the Throne: memes, bathroom gossip and sneak peeks of what is coming.\n\n'
+          'Join ${_nombre(link.id)} of Poop King: memes, bathroom gossip and sneak peeks of what is coming.\n\n'
               "It's a channel: nobody sees your number.")),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('AHORA NO', 'NOT NOW'))),
@@ -82,8 +82,8 @@ class _FilaComunidadState extends State<FilaComunidad> {
           ListTile(
             leading: Emoji(l.id == 'discord' ? '🎮' : '📢', tamano: 24),
             title: Text(l.id == 'discord'
-                ? tr('Discord de Rey Cagón', 'King of the Throne Discord')
-                : tr('Canal de WhatsApp de Rey Cagón', 'King of the Throne WhatsApp channel')),
+                ? tr('Discord de Poop King', 'Poop King Discord')
+                : tr('Canal de WhatsApp de Poop King', 'Poop King WhatsApp channel')),
             subtitle: Text(tr('Memes, chisme y adelantos', 'Memes, gossip and sneak peeks')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _abrir(l.url),

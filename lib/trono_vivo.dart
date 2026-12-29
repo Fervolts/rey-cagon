@@ -33,7 +33,7 @@ void _chiste(BuildContext context, String emoji, String texto) {
     ])));
 }
 
-/// El título "Rey Cagón". Cada toque lo sacude; 7 seguidos son un golpe de estado: sale una
+/// El título "Poop King". Cada toque lo sacude; 7 seguidos son un golpe de estado: sale una
 /// corona al lado y se gana "Golpe de estado".
 class TituloTrono extends StatefulWidget {
   const TituloTrono({super.key, required this.texto, this.estilo, this.ganar = ganarLogro});

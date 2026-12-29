@@ -663,7 +663,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                     if (!context.mounted) return;
                     showLicensePage(
                       context: context,
-                      applicationName: tr('Rey Cagón', 'King of the Throne'),
+                      applicationName: 'Poop King',
                       applicationVersion: info.version,
                       applicationLegalese: '© 2026 ahimismito Studios C.A\nahimismito.com',
                     );

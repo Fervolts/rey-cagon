@@ -528,7 +528,7 @@ class _TarjetaPostState extends State<_TarjetaPost> {
     setState(() => _compartiendo = true);
     final ok = await compartirImagen(context, _foto,
         nombre: 'muro_${_post['id']}.png',
-        texto: tr('Mira lo que pegaron en la pared de Rey Cagón 🚽 https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon',
+        texto: tr('Mira lo que pegaron en la pared de Poop King 🚽 https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon',
             'Look what got posted on the Poop King wall 🚽 https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon'));
     if (!mounted) return;
     if (!ok) _aviso(context, tr('No se pudo compartir', 'Could not share'));

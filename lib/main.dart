@@ -316,7 +316,7 @@ class ReyCagonApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         // Cambiar de idioma rearma toda la app con los textos nuevos.
         key: ValueKey(idioma.value),
-        title: tr('Rey Cagón', 'King of the Throne'),
+        title: 'Poop King',
         debugShowCheckedModeBanner: false,
         theme: tema(Brightness.light),
         darkTheme: tema(Brightness.dark),
@@ -381,7 +381,7 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
           children: [
             const Emoji('💩', tamano: 76),
             const SizedBox(height: 16),
-            Text(tr('REY\nCAGÓN', 'KING OF\nTHE THRONE'), style: texto.headlineLarge?.copyWith(fontSize: 52, height: 0.95)),
+            Text('POOP\nKING', style: texto.headlineLarge?.copyWith(fontSize: 52, height: 0.95)),
             const SizedBox(height: 12),
             Align(alignment: Alignment.centerLeft, child: Container(height: 4, width: 56, color: acento)),
             const SizedBox(height: 12),
@@ -1083,7 +1083,7 @@ class _PantallaRankingState extends State<PantallaRanking> {
             children: [
               Expanded(
                 child: widget.trono
-                    ? TituloTrono(texto: tr('Rey Cagón', 'King of the Throne'), estilo: texto.headlineSmall)
+                    ? TituloTrono(texto: 'Poop King', estilo: texto.headlineSmall)
                     : Text(tr('Ranking', 'Leaderboard'), style: texto.headlineSmall),
               ),
               IconButton.outlined(

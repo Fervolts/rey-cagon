@@ -307,8 +307,8 @@ String? codigoDeTexto(String texto) {
 
 /// El mensaje para invitar a alguien a mi Cloaca.
 String textoInvitacion(Cloaca c) => tr(
-      'Únete a mi Cloaca ${c.emoji} ${c.nombre} en Rey Cagón. Código: ${c.codigo} https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon',
-      'Join my Sewer ${c.emoji} ${c.nombre} in Rey Cagón. Code: ${c.codigo} https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon',
+      'Únete a mi Cloaca ${c.emoji} ${c.nombre} en Poop King. Código: ${c.codigo} https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon',
+      'Join my Sewer ${c.emoji} ${c.nombre} in Poop King. Code: ${c.codigo} https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon',
     );
 
 /// "+15%" para un bono de 0,15.

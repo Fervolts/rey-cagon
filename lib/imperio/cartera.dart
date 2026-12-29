@@ -172,8 +172,8 @@ class _HojaCarteraState extends State<_HojaCartera> {
     final mensajero = ScaffoldMessenger.maybeOf(context);
     final ok = await compartirImagen(context, _historia,
         nombre: 'rey-cagon-cartera.png',
-        texto: tr('Mi Imperio en Rey Cagón. ¿Tú cuánto tienes? https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon',
-            'My Empire in King of the Throne. How much do you have? https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon'));
+        texto: tr('Mi Imperio en Poop King. ¿Tú cuánto tienes? https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon',
+            'My Empire in Poop King. How much do you have? https://play.google.com/store/apps/details?id=com.ahimismito.rey_cagon'));
     if (ok) {
       widget.c.compartioCartera('fuera');
     } else {
@@ -449,7 +449,7 @@ class HistoriaCartera extends StatelessWidget {
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 textoEnUnaLinea(tr('BANCO DEL TRONO', 'BANK OF THE THRONE'),
                                     TextStyle(color: acento, fontWeight: FontWeight.w900, letterSpacing: 2.5, fontSize: 15)),
-                                Text(tr('Sucursal Rey Cagón · Desde siempre', 'King of the Throne branch · Since forever'),
+                                Text(tr('Sucursal Poop King · Desde siempre', 'Poop King branch · Since forever'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(color: Colors.white.withValues(alpha: .7), fontSize: 9.5)),
@@ -524,7 +524,7 @@ class HistoriaCartera extends StatelessWidget {
                       children: [
                         Text(tr('¿Tú cuánto tienes?', 'How much do you have?'),
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-                        Text(tr('Rey Cagón en Google Play', 'King of the Throne on Google Play'),
+                        Text(tr('Poop King en Google Play', 'Poop King on Google Play'),
                             style: TextStyle(color: Colors.white.withValues(alpha: .7), fontSize: 12)),
                       ],
                     ),
