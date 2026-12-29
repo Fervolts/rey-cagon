@@ -505,8 +505,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
     }
   }
 
-  /// El baño va en silencio para leer; el Imperio tiene la suya.
-  void _ponerMusica() => MusicaApp.poner(switch (_tab) { 2 => 'imperio', _tabBano => null, _ => 'base' });
+  /// Cada zona con su canción; en el baño baja para leer.
+  void _ponerMusica() => MusicaApp.poner(switch (_tab) { 0 => 'trono', 2 => 'imperio', _tabBano => 'bano', _ => 'base' });
 
   void _irATab(int i) {
     setState(() => _tab = i);
@@ -703,6 +703,7 @@ class _PantallaRankingState extends State<PantallaRanking> {
     secretoAbierto.removeListener(_alAbrirSecreto);
     imperioGuardado.removeListener(_cargarTrono);
     _paginas.dispose();
+    if (widget.trono) MusicaApp.secreto(false);
     _ciclo.dispose();
     _relojActualizacion?.cancel();
     versionAnunciada.removeListener(_revisarYa);
@@ -1123,7 +1124,10 @@ class _PantallaRankingState extends State<PantallaRanking> {
           if (conPaginas) ...[
             PageView(
               controller: _paginas,
-              onPageChanged: (i) => setState(() => _pagina = i),
+              onPageChanged: (i) {
+                setState(() => _pagina = i);
+                MusicaApp.secreto(i == 1);
+              },
               children: [_SigueViva(child: normal), const LadoSecreto()],
             ),
             Positioned(left: 0, right: 0, bottom: 12, child: IgnorePointer(child: _Puntitos(actual: _pagina, total: 2))),

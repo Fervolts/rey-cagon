@@ -6,9 +6,9 @@ import 'package:rey_cagon/toques.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('suenan botones y arrastres; ni scroll, ni apagados, ni lo que ya puso su sonido', (t) async {
-    final oidos = <Toque>[];
-    final toques = Toques(oidos.add)..iniciar();
+  testWidgets('suenan los botones; ni scroll, ni arrastres, ni apagados, ni lo que ya puso su sonido', (t) async {
+    var oidos = 0;
+    final toques = Toques(() => oidos++)..iniciar();
     addTearDown(toques.soltar);
     await t.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -22,20 +22,20 @@ void main() {
         ]),
       ),
     ));
-    Future<List<Toque>> tras(Future<void> Function() f) async {
-      oidos.clear();
+    Future<int> tras(Future<void> Function() f) async {
+      oidos = 0;
       await f();
       await t.pump(const Duration(milliseconds: 50));
-      return List.of(oidos);
+      return oidos;
     }
 
-    expect(await tras(() => t.tap(find.text('boton'))), [Toque.boton]);
-    expect(await tras(() => t.tap(find.text('gesto'))), [Toque.boton]);
-    expect(await tras(() => t.tap(find.text('apagado'), warnIfMissed: false)), isEmpty);
-    expect(await tras(() => t.tap(find.text('propio'))), isEmpty);
-    expect(await tras(() => t.tap(find.text('fondo'))), isEmpty);
-    expect(await tras(() => t.drag(find.text('cajon'), const Offset(80, 0))), [Toque.agarra, Toque.suelta]);
-    expect(await tras(() => t.drag(find.text('boton'), const Offset(0, -60))), isEmpty);
+    expect(await tras(() => t.tap(find.text('boton'))), 1);
+    expect(await tras(() => t.tap(find.text('gesto'))), 1);
+    expect(await tras(() => t.tap(find.text('apagado'), warnIfMissed: false)), 0);
+    expect(await tras(() => t.tap(find.text('propio'))), 0);
+    expect(await tras(() => t.tap(find.text('fondo'))), 0);
+    expect(await tras(() => t.drag(find.text('cajon'), const Offset(80, 0))), 0);
+    expect(await tras(() => t.drag(find.text('boton'), const Offset(0, -60))), 0);
   });
 
   testWidgets('los tres volúmenes se mueven, se guardan y se apagan al silenciar', (t) async {

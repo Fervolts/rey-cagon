@@ -32,7 +32,7 @@ class Sonido {
 
   /// Volúmenes de 0 a 1 de los ajustes. El general multiplica a los otros dos.
   static final general = ValueNotifier<double>(1);
-  static final efectos = ValueNotifier<double>(1);
+  static final efectos = ValueNotifier<double>(.1);
   static final nivelMusica = ValueNotifier<double>(.6);
   static final niveles = Listenable.merge([silencio, general, efectos, nivelMusica]);
 

@@ -31,7 +31,7 @@ MAPA = {
     'guardado': ('Guardado', -24), 'error': ('Error_conexion', -24),
 }
 # música en la app: (original, BPM medido, compases enteros del loop)
-MUSICAS = {'base': ('RC', 109.98, 80), 'imperio': ('RC M2', 116.66, 66), 'fiebre': ('RC M3', 118.67, 77)}
+MUSICAS = {'base': ('RC', 109.98, 80), 'imperio': ('RC M2', 116.66, 66), 'secreto': ('RC M3', 118.67, 77)}
 RECORTE = 'silenceremove=start_periods=1:start_threshold=-55dB'
 LIMPIO = f'aformat=channel_layouts=mono,{RECORTE},areverse,{RECORTE},afade=t=in:d=0.02,areverse'
 
@@ -58,6 +58,10 @@ for nombre, (original, lufs) in MAPA.items():
     ff('-i', f, '-af', f'{LIMPIO},volume={db:.2f}dB', '-ar', 44100, '-c:a', 'pcm_s16le', '-map_metadata', -1, '-fflags', '+bitexact', '-flags:a', '+bitexact',
        SALIDA / f'app_{nombre}.wav')
     print(f'{nombre:14} {i:6.1f} LUFS  {db:+5.1f} dB -> {i + db:6.1f}')
+# El toque de cualquier botón: solo el golpe de Guardar, más bajito y en 4 tonos para que no canse.
+for n, tono in enumerate((.92, 1, 1.07, 1.15), 1):
+    ff('-i', SALIDA / 'app_guardar.wav', '-af', f'asetrate={44100 * tono:.0f},aresample=44100,atrim=0:0.13,afade=t=out:st=0.06:d=0.07,volume=-6dB',
+       '-c:a', 'pcm_s16le', '-map_metadata', -1, '-fflags', '+bitexact', '-flags:a', '+bitexact', SALIDA / f'app_toque_{n}.wav')
 for nombre, (original, bpm, compases) in MUSICAS.items():
     if (f := buscar(original)) is None:
         continue

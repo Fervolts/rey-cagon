@@ -1232,14 +1232,8 @@ class _EditarPerfilState extends State<_EditarPerfil> {
                 // Listener y no GestureDetector: no compite con el scroll de la hoja, que se
                 // congela mientras se mueve algo.
                 child: Listener(
-                  onPointerDown: (_) {
-                    if (_moviendo != null) sonar('guardar');
-                    setState(() => _dedoEnAvatar = true);
-                  },
-                  onPointerUp: (_) {
-                    if (_moviendo != null) sonar('cancelar');
-                    setState(() => _dedoEnAvatar = false);
-                  },
+                  onPointerDown: (_) => setState(() => _dedoEnAvatar = true),
+                  onPointerUp: (_) => setState(() => _dedoEnAvatar = false),
                   onPointerCancel: (_) => setState(() => _dedoEnAvatar = false),
                   onPointerMove: _moviendo == null ? null : _arrastrar,
                   child: Container(
@@ -1286,8 +1280,6 @@ class _EditarPerfilState extends State<_EditarPerfil> {
                     child: Slider(
                       min: .4,
                       max: 2.5,
-                      onChangeStart: (_) => sonar('guardar'),
-                      onChangeEnd: (_) => sonar('cancelar'),
                       value: escala(_puesto, _moviendo!).clamp(.4, 2.5),
                       onChanged: (v) => setState(() => _puesto['${_moviendo}_escala'] = v),
                     ),

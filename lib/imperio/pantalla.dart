@@ -47,7 +47,6 @@ import 'sala.dart';
 import 'tienda_ciruelas.dart';
 import 'tienda_estilo.dart';
 import 'version_minima.dart';
-import '../musica_app.dart';
 import '../sonidos_app.dart';
 
 String _mj(double v) => formatoMj(v, ingles: enIngles);
@@ -193,7 +192,6 @@ class _PantallaImperioState extends State<PantallaImperio> with TickerProviderSt
   void _alCambiar() {
     if (!mounted) return;
     if (widget.activo) {
-      MusicaApp.fiebre(_c.imperio.enFiebre(_c.ahora));
       // Más de 3 logros en cola se juntan en un solo aviso "+N logros" (si no, la cola tarda medio minuto).
       final enCola = _cola.where((a) => a.$3 != null).length + (_cola.contains(_juntos) ? _nJuntos : 0);
       if (_c.logrosNuevos.length + enCola > 3) {

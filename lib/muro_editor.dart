@@ -405,8 +405,6 @@ class _EditorDibujoState extends State<EditorDibujo> {
                   min: 1,
                   max: grosores.length.toDouble(),
                   divisions: grosores.length - 1,
-                  onChangeStart: (_) => sonar('guardar'),
-                  onChangeEnd: (_) => sonar('cancelar'),
                   onChanged: (v) => setState(() => _g = v.round()),
                 ),
               ),
